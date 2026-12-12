@@ -110,6 +110,7 @@ function updateButtons(){
   $('mobileBar').hidden=!state.selectedImage;
   $('emptyDemoBtn').hidden=!!state.files.length;
   $('watermarkText').disabled=!!state.logo;
+  $('editSign').hidden=!!state.logo;
   $('presets').hidden=!!state.logo;
   $('compare').disabled=!(state.options.text||state.logo);
   for(const id of ['downloadBtn','shareBtn','mobileExportBtn'])$(id).disabled=!available;
@@ -188,6 +189,7 @@ function updateFileUI(){
 }
 async function selectFile(index){
   if(state.busy||index<0||index>=state.files.length)return;
+  $('incoming').hidden=true;
   const previous=state.files[state.selected];
   $('toast').hidden=true;
   showResult();state.selected=index;state.selectedImage=null;
@@ -237,7 +239,7 @@ async function addFiles(list){
   if(errors.length)toast([...new Set(errors)].join('；'));
   else if(added>1)toast(tx(`已添加 ${added} 张图片，所有图片会共用当前水印设置`,`Added ${added} images using the same watermark.`));
 }
-function clearFiles(){if(state.busy)return;state.files=[];state.selected=-1;state.selectedImage=null;state.revision++;
+function clearFiles(){if(state.busy)return;handoff.reset();state.files=[];state.selected=-1;state.selectedImage=null;state.revision++;
   preview.removeAttribute('aria-busy');$('toast').hidden=true;
   preview.hidden=false;$('emptyPreview').hidden=false;$('imageMeta').textContent='';showResult();requestRender();input.value='';updateFileUI();updateSettingsUI()}
 // A local print doubles as a live work surface before the first import.
@@ -315,7 +317,12 @@ function bindEvents(){
   $('selectBtn').addEventListener('click',pickImages);$('addMoreBtn').addEventListener('click',pickImages);
   input.addEventListener('change',async(e)=>{await addFiles(e.target.files);input.value=''});
 
-  $('emptyDemoBtn').addEventListener('click',()=>addFiles([sampleEntry]));
+  $('emptyDemoBtn').addEventListener('click',()=>{handoff.track('demo');addFiles([sampleEntry])});
+  $('editSign').addEventListener('click',()=>{
+    const field=$('watermarkText');
+    field.focus();field.select();
+    field.scrollIntoView({block:'center'});
+  });
   $('clearFilesBtn').addEventListener('click',clearFiles);
   $('workspace').addEventListener('dragover',e=>{e.preventDefault();$('dropzone').classList.add('drag-over')});
   $('workspace').addEventListener('dragleave',()=>{$('dropzone').classList.remove('drag-over')});
@@ -380,9 +387,11 @@ async function exportCurrent(share){
     if(share){
       const file=new File([blob],filename,{type:actual});
       if(canShareFiles&&navigator.canShare({files:[file]})){
-        try{await navigator.share({files:[file],title:tx('FreeWatermark 加水印图片','FreeWatermark image')})}catch(err){if(err.name!=='AbortError')downloadBlob(blob,filename)}
+        try{await navigator.share({files:[file],title:tx('FreeWatermark 加水印图片','FreeWatermark image')})}
+        catch(err){if(err.name==='AbortError')return;downloadBlob(blob,filename)}
       }else{downloadBlob(blob,filename);toast(tx('当前浏览器不支持直接分享，已尝试下载图片','Sharing unavailable. Download started.'))}
-    }else{downloadBlob(blob,filename);toast(tx('已生成带水印的图片。','Watermarked image saved.'))}
+    }else downloadBlob(blob,filename);
+    offerLayout(opts.mode,1,actual.split('/')[1].toUpperCase());
   }catch(err){toast(tx('导出失败 ','Export failed. ')+(err.message||tx('请尝试缩小图片或切换 PNG','Resize or choose PNG.')))}
   finally{setBusy(false)}
 }
@@ -410,14 +419,14 @@ async function exportBatch(){
     }
     const zip=encodeZip(items);
     downloadBlob(zip,`FreeWatermark_${state.files.length}_images.zip`);
-    toast(tx(`已打包 ${state.files.length} 张图片。iPhone 可在「文件」App 中解压。`,`Packed ${state.files.length} images into one ZIP.`));
+    offerLayout(opts.mode,items.length,'ZIP');
   }catch(err){toast(tx('批量导出失败 ','Batch failed. ')+(err.message||tx('请尝试减少图片数量','Try fewer files.')))}
   finally{setBusy(false)}
 }
 // Keep keyboard focus clear of the preview, fixed save bar and transient messages.
 document.addEventListener('focusin',event=>{
   const el=event.target;
-  if(!el.matches(':focus-visible'))return;
+  if(!el.matches(':focus-visible')||el.closest('dialog'))return;
   const bar=$('mobileBar'),stage=$('previewStage'),message=$('toast');
   const r=el.getBoundingClientRect();
   if(!bar.contains(el)&&bar.offsetHeight){
@@ -455,4 +464,143 @@ document.addEventListener('languagechanged',()=>{
   $('toast').hidden=true;
   showResult(); updateSettingsUI();updateFileUI();
 });
+// Optional handoff after a local result. No storage or remote event collector.
+function resultFlow(product) {
+  const node=id=>document.getElementById(id);
+  const receipt=node('nextStep'), brief=node('workBrief'), invite=node('incoming');
+  const fragment=location.hash.slice(1);
+  const shared=fragment.startsWith('try=');
+  const localURL=/^https?:$/.test(location.protocol)?new URL(location.pathname,location.origin):new URL(document.querySelector('link[rel=canonical]').href);
+  const ref=document.referrer;
+  const origin=shared?'shared':ref?(new URL(ref).origin===location.origin?'internal':'external'):'direct';
+  // No file information, free text, IDs, campaign parameters or raw URLs in events.
+  const track=event=>document.dispatchEvent(new CustomEvent('freekit:step',{detail:{product,event,source:origin}}));
+  const text=(id,value)=>{node(id).textContent=value};
+  let shown, invitation, recipe, serial=0;
+  function refresh(){
+    if(shown){
+      const [title,info]=shown();
+      text('resultTitle',title);
+      text('resultDetail',info);
+    }
+    if(invitation)text('incomingInfo',invitation());
+  }
+  function finish(render,code,query='',scroll=true){
+    ++serial;
+    invite.hidden=true;
+    shown=render;
+    localURL.search=query;
+    localURL.hash='try='+code;
+    recipe=localURL.href;
+    text('linkNotice','');
+    node('linkText').hidden=true;
+    receipt.hidden=false;
+    refresh();
+    if(scroll&&!brief.open)requestAnimationFrame(()=>{
+      const box=receipt.getBoundingClientRect();
+      if(box.bottom>innerHeight-72||box.top<4)receipt.scrollIntoView({block:'center',behavior:'instant'});
+    });
+  }
+  function reset(){
+    ++serial;
+    receipt.hidden=true;
+    shown=recipe=null;
+  }
+  function accept(info,action){
+    if(!shared)return;
+    invitation=info||(()=>tx('分享的设置已失效。你仍可以使用下面的工具。','These settings are unavailable. You can still use the tool below.'));
+    node('acceptRecipe').hidden=!action;
+    if(action)node('acceptRecipe').onclick=()=>{
+      if(action()===false)return;
+      track('shared_start');
+      invite.hidden=true;
+    };
+    node('dismissRecipe').onclick=()=>{invite.hidden=true};
+    invite.hidden=false;
+    refresh();
+  }
+  node('shareRecipe').onclick=async()=>{
+    const token=serial,url=recipe;
+    if(!url)return;
+    let ok=false;
+    try{await navigator.clipboard.writeText(url);ok=true}catch{}
+    if(token!==serial)return;
+    node('linkText').hidden=ok;
+    if(ok){
+      track('share_copied');
+      text('linkNotice',tx('链接已复制，不含原图或输入的文字。','Link copied without images or personal text.'));
+    }else{
+      node('linkText').value=url;
+      node('linkText').focus();
+      node('linkText').select();
+      text('linkNotice',tx('请手动复制下方链接。','Copy the link below manually.'));
+    }
+  };
+  const fields=['briefGoal','briefScale','briefWhen'].map(node);
+  function compose(){
+    const choices=fields.map(s=>s.selectedOptions[0].textContent);
+    const ready=fields.every(s=>s.value);
+    node('copyBrief').disabled=!ready;
+    node('draft').hidden=!ready;
+    node('draft').value=ready?tx(
+      `Andy 你好，我在使用 ${product}。想咨询${choices[0]}，目前${choices[1]}，计划${choices[2]}开始。请介绍适合的服务、交付范围和报价。`,
+      `Hi Andy, I use ${product}. I'd like help with ${choices[0]}. ${fields[1].value==='4'?"I'm preparing to publish for the first time.":'I publish '+choices[1]+'.'} I'd like to start ${choices[2]}. Could we discuss scope, deliverables and a quote?`
+    ):'';
+    text('briefStatus','');
+  }
+  fields.forEach(field=>field.addEventListener('change',compose));
+  node('openBrief').onclick=()=>{
+    if(brief.open)return;
+    compose();brief.showModal();track('brief_open');
+  };
+  node('closeBrief').onclick=()=>brief.close();
+  node('copyBrief').onclick=async()=>{
+    const draft=node('draft');
+    if(!draft.value)return;
+    try{
+      await navigator.clipboard.writeText(draft.value);
+      text('briefStatus',tx('需求已复制。请粘贴到官网咨询表单，或自行发送给 Andy。','Copied. Paste it into the consultation form or send it to Andy.'));
+      track('brief_copied');
+    }catch{
+      draft.focus();draft.select();
+      text('briefStatus',tx('请手动复制上方需求。','Copy the draft above manually.'));
+    }
+  };
+  node('consultLink').addEventListener('click',()=>track('consult_visit'));
+  document.addEventListener('languagechanged',()=>{refresh();text('linkNotice','');compose()});
+  // Changing a fragment must not overwrite an open project or replace a private image.
+  window.addEventListener('hashchange',()=>{
+    invite.hidden=true;
+    if(!location.hash.startsWith('#try='))return;
+    invitation=()=>tx('链接已更改。请在新标签页打开，当前编辑会保留。','The link changed. Open it in a new tab to keep this work intact.');
+    node('acceptRecipe').hidden=true;
+    invite.hidden=false;
+    refresh();
+  });
+  track('view');
+  return {accept,finish,reset,track,code:shared?fragment.slice(4):null};
+}
+
+
+const handoff=resultFlow('FreeWatermark');
+
+const layouts={
+  tile:['平铺','Tile'],corner:['角标','Corner'],footer:['底栏','Footer'],manual:['自由拖动','Drag']
+};
+function offerLayout(mode,count,format){
+  handoff.track('export');
+  handoff.finish(()=>[
+    format==='ZIP'?tx(`已打包 ${count} 张 · ZIP`,`ZIP ready · ${count} images`):tx('水印图片已生成 · ','Watermarked image ready · ')+format,
+    tx(`只分享「${tx(...layouts[mode])}」布局，不含照片、署名或 Logo。`,`Share ${tx(...layouts[mode])} placement only. Photos, credits and logos stay private.`)
+  ],mode);
+}
 init();
+if(Object.hasOwn(layouts,handoff.code)){
+  handoff.accept(()=>tx(`收到「${tx(...layouts[handoff.code])}」水印布局。可在示例上试用。`,
+    `Try the shared ${tx(...layouts[handoff.code])} placement on a sample.`),()=>{
+      if(state.files.length||state.busy)return false;
+      document.querySelector('[data-mode="'+handoff.code+'"]').click();
+      $('emptyDemoBtn').click();
+      if(!state.logo){$('watermarkText').focus();$('watermarkText').select()}
+  });
+}else handoff.accept(null);
