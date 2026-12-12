@@ -31,13 +31,14 @@ def run():
         with sync_playwright() as pw:
             chromium_path='/usr/bin/chromium' if pathlib.Path('/usr/bin/chromium').exists() else None
             browser=pw.chromium.launch(headless=True,executable_path=chromium_path,args=['--no-sandbox'])
-            context=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,accept_downloads=True)
+            context=browser.new_context(locale='zh-CN',viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,accept_downloads=True)
             page=context.new_page()
             errors=[];requests=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.on('request',lambda req:requests.append(req.url))
             page.goto(origin,wait_until='networkidle')
             assert page.locator('#hero-title').is_visible()
+            assert page.locator('a[href="https://x.com/AIPMAndy"]').is_visible()
             assert page.locator('body').evaluate('(el)=>el.scrollWidth<=window.innerWidth+2'),'Mobile horizontal overflow'
             page.locator('#fileInput').set_input_files([str(a),str(b)])
             page.locator('#previewCanvas').wait_for(state='visible')
@@ -84,8 +85,10 @@ def run():
             assert not errors,errors
             page.screenshot(path=str(ROOT/'docs'/'screenshot-mobile.png'),full_page=True)
             context.close()
-            desktop=browser.new_context(viewport={'width':1440,'height':980},device_scale_factor=1)
+            desktop=browser.new_context(locale='en-US',viewport={'width':1440,'height':980},device_scale_factor=1)
             p=desktop.new_page();p.goto(origin,wait_until='networkidle')
+            assert p.locator('html').get_attribute('lang')=='en'
+            assert p.locator('#hero-title').inner_text()=='Watermark your images'
             assert p.locator('body').evaluate('(el)=>el.scrollWidth<=window.innerWidth+2')
             p.locator('#emptyDemoBtn').click();p.locator('#previewCanvas').wait_for(state='visible')
             p.screenshot(path=str(ROOT/'docs'/'screenshot-desktop.png'),full_page=True)
