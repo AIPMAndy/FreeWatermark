@@ -1,0 +1,72 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "identifier": "aipmandy.github.io/FreeWatermark",
+    "displayName": "FreeWatermark"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:freewatermark:web:home",
+      "displayName": "FreeWatermark",
+      "url": "https://aipmandy.github.io/FreeWatermark/",
+      "type": "text/html",
+      "description": "Choose Footer in FreeWatermark, enter a credit or add a logo, then select images. Save up to 12 as a ZIP, or export one image as PNG, JPG or WebP."
+    },
+    {
+      "identifier": "urn:air:freewatermark:docs:llms",
+      "displayName": "FreeWatermark · llms.txt",
+      "url": "https://aipmandy.github.io/FreeWatermark/llms.txt",
+      "type": "text/markdown",
+      "description": "Public guide to FreeWatermark · llms.txt"
+    },
+    {
+      "identifier": "urn:air:freewatermark:docs:agents",
+      "displayName": "FreeWatermark · AGENTS.md",
+      "url": "https://aipmandy.github.io/FreeWatermark/AGENTS.md",
+      "type": "text/markdown",
+      "description": "Public guide to FreeWatermark · AGENTS.md"
+    },
+    {
+      "identifier": "urn:air:freewatermark:docs:home",
+      "displayName": "FreeWatermark · index.md",
+      "url": "https://aipmandy.github.io/FreeWatermark/index.md",
+      "type": "text/markdown",
+      "description": "Public guide to FreeWatermark · index.md"
+    },
+    {
+      "identifier": "urn:air:freewatermark:docs:llms-full",
+      "displayName": "FreeWatermark · llms-full.txt",
+      "url": "https://aipmandy.github.io/FreeWatermark/llms-full.txt",
+      "type": "text/markdown",
+      "description": "Task guides, examples, constraints and questions for FreeWatermark."
+    },
+    {
+      "identifier": "urn:air:freewatermark:docs:sitemap",
+      "displayName": "FreeWatermark · sitemap.xml",
+      "url": "https://aipmandy.github.io/FreeWatermark/sitemap.xml",
+      "type": "application/xml",
+      "description": "Public guide to FreeWatermark · sitemap.xml"
+    },
+    {
+      "identifier": "urn:air:freewatermark:examples:task",
+      "displayName": "FreeWatermark · local task",
+      "url": "https://aipmandy.github.io/FreeWatermark/examples/task.json",
+      "type": "application/json",
+      "description": "Browser steps, a synthetic file, expected result, limits and recovery. Static data only."
+    },
+    {
+      "identifier": "urn:air:freewatermark:examples:input",
+      "displayName": "FreeWatermark · synthetic sample",
+      "url": "https://aipmandy.github.io/FreeWatermark/examples/postcard.png",
+      "type": "image/png",
+      "description": "No personal photos. Choose the 800 × 480 postcard PNG, select Footer, enter Studio 42 and save as PNG."
+    },
+    {
+      "identifier": "urn:air:freewatermark:examples:output",
+      "type": "image/png",
+      "displayName": "FreeWatermark · example result",
+      "url": "https://aipmandy.github.io/FreeWatermark/examples/postcard-marked.png",
+      "description": "Reference export of the downloadable synthetic file. Dimensions: 800 × 480 px."
+    }
+  ]
+}

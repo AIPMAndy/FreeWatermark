@@ -6,40 +6,29 @@
 - 开源仓库：https://github.com/AIPMAndy/FreeWatermark
 - 在线地址：https://aipmandy.github.io/FreeWatermark/
 - 许可：MIT
-- 语言：中文（zh-CN）
-- 最近更新：2026-11-24
+- 语言：中文（zh-CN）、英语（en）
 
-## 这是什么
+## 无需照片的本机示例 / Local example
 
-免费开源的图片加水印工具 · 手机直接用 · 浏览器本地处理 · 无需注册
-!Licensehttps://img.shields.io/badge/License-MIT-16191F?style=flat-square !No dependencieshttps://img.shields.io/badge/dependencies-0-6666D9?style=flat-square !Mobilehttps://img.shields.io/badge/mobile-friendly-24A375?style=flat-square
+[示例结果 / Reference output](https://aipmandy.github.io/FreeWatermark/examples/postcard-marked.png) · 800 × 480 px PNG
 
-## 主要页面
+在 FreeWatermark 选底栏，输入署名或添加 Logo，再选择图片。最多 12 张可一起导出为 ZIP。单张可选 PNG、JPG 或 WebP。
 
-- [FreeWatermark｜免费在线图片加水印 · 手机可用 · 本地处理](https://aipmandy.github.io/FreeWatermark/)
+Choose Footer in FreeWatermark, enter a credit or add a logo, then select images. Save up to 12 as a ZIP, or export one image as PNG, JPG or WebP.
 
-## 内容目录
+- [打开内置示例 / Open demo](https://aipmandy.github.io/FreeWatermark/#try=footer)
+- [静态任务 / Task JSON](https://aipmandy.github.io/FreeWatermark/examples/task.json) · [合成文件 / Sample](https://aipmandy.github.io/FreeWatermark/examples/postcard.png)
+- [说明 / Guide](https://aipmandy.github.io/FreeWatermark/index.md) · [Agent](https://aipmandy.github.io/FreeWatermark/AGENTS.md) · [Catalog](https://aipmandy.github.io/FreeWatermark/.well-known/ai-catalog.json) · [Full text](https://aipmandy.github.io/FreeWatermark/llms-full.txt)
 
-- 为什么做它
-- v1.1 视觉升级（2026-11-14）
-- 已实现功能
-- 使用方法
-- 本地运行
-- 测试
-- 新建独立 GitHub 仓库
-- GitHub Pages 部署
-- 安全、隐私与限制
-- 技术结构
-- 关于作者
+## 输入与限制 / Limits
 
-## 关键事实
+每张图片最多 30 MB，合计最多 90 MB。最长边不超过 8500 像素，单图最多 3200 万像素。Logo 仅支持 6 MB 以内的 PNG、JPG、WebP。
 
-- 名称：FreeWatermark ✳
-- 类型：中文开源项目
-- 许可：MIT
-- 语言：中文
-- 最近更新：2026-11-24
-- 仓库：https://github.com/AIPMAndy/FreeWatermark
+Allow up to 30 MB per image and 90 MB per batch. Each image must fit within 8,500 px per edge and 32 megapixels. Logos must be PNG, JPG or WebP up to 6 MB.
+
+无法导出时先确认已填写文字或选好 Logo。超出限制请拆批，或在本机缩小单张图片。
+
+If export is unavailable, enter text or select a logo. For size errors, split the batch or resize individual files locally.
 
 ## 相关链接
 
@@ -47,3 +36,4 @@
 - [GitHub 主页](https://github.com/AIPMAndy/AIPMAndy)
 - [开源总目录](https://aipmandy.github.io/)
 - [机器可读摘要](https://aipmandy.github.io/FreeWatermark/llms.txt)
+- [Sitemap](https://aipmandy.github.io/FreeWatermark/sitemap.xml)

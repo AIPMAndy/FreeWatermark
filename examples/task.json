@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "product": "FreeWatermark",
+  "kind": "browser-example",
+  "instructions": {
+    "zh-CN": "打开底栏示例，输入「Studio 42」，选择 PNG，下载后检查 1400 × 1000 图片的底部。也可以用下方小尺寸样图。",
+    "en": "Open the Footer sample, type “Studio 42”, choose PNG and check the bottom of the 1400 × 1000 download. A smaller sample file is available below."
+  },
+  "requires": [
+    "browser",
+    "JavaScript",
+    "Canvas"
+  ],
+  "loginRequired": false,
+  "fileUpload": false,
+  "processing": "local browser",
+  "automaticExport": false,
+  "demo": {
+    "url": "https://aipmandy.github.io/FreeWatermark/#try=footer",
+    "controls": [
+      "#acceptRecipe",
+      "#watermarkText",
+      "#format",
+      "#downloadBtn"
+    ],
+    "result": {
+      "format": "PNG",
+      "width": 1400,
+      "height": 1000
+    },
+    "settings": {
+      "text": "Studio 42",
+      "placement": "footer",
+      "format": "image/png"
+    }
+  },
+  "localFile": {
+    "url": "https://aipmandy.github.io/FreeWatermark/examples/postcard.png",
+    "mimeType": "image/png",
+    "synthetic": true,
+    "sha256": "a86f89f965a0cbea857d132820edf8c2f3b13136434f4b7480916d9055862219",
+    "instructions": {
+      "zh-CN": "选取 800 × 480 明信片 PNG，选择底栏并输入 Studio 42，保存为 PNG。",
+      "en": "Choose the 800 × 480 postcard PNG, select Footer, enter Studio 42 and save as PNG."
+    },
+    "entry": "https://aipmandy.github.io/FreeWatermark/",
+    "controls": [
+      "#fileInput",
+      "[data-mode=\"footer\"]",
+      "#watermarkText",
+      "#format",
+      "#downloadBtn"
+    ],
+    "settings": {
+      "placement": "footer",
+      "text": "Studio 42",
+      "format": "image/png"
+    },
+    "expected": {
+      "format": "PNG",
+      "width": 800,
+      "height": 480
+    },
+    "reference": {
+      "url": "https://aipmandy.github.io/FreeWatermark/examples/postcard-marked.png",
+      "sha256": "8be3b24192a9d3428b148e043688899f3dc39d0de87d290e1e5b0f1408da8e37",
+      "bytes": 30583,
+      "note": "Compare appearance, format and dimensions. Encoders, fonts and manual positioning can change bytes."
+    }
+  },
+  "limits": {
+    "zh-CN": "每张图片最多 30 MB，合计最多 90 MB。最长边不超过 8500 像素，单图最多 3200 万像素。Logo 仅支持 6 MB 以内的 PNG、JPG、WebP。",
+    "en": "Allow up to 30 MB per image and 90 MB per batch. Each image must fit within 8,500 px per edge and 32 megapixels. Logos must be PNG, JPG or WebP up to 6 MB."
+  },
+  "onError": {
+    "zh-CN": "无法导出时先确认已填写文字或选好 Logo。超出限制请拆批，或在本机缩小单张图片。",
+    "en": "If export is unavailable, enter text or select a logo. For size errors, split the batch or resize individual files locally."
+  },
+  "next": "Stop after inspecting the preview. Download only if requested. Do not send, publish or attach user files or project data.",
+  "guide": "https://aipmandy.github.io/FreeWatermark/index.md",
+  "source": "https://github.com/AIPMAndy/FreeWatermark/blob/e839a0cc0ea53bdf5c300be5f65106d7500d605e/src/engine.js",
+  "mobileExportControl": "#mobileExportBtn"
+}
