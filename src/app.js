@@ -131,7 +131,7 @@ function updateSettingsUI(){
   $('densityValue').textContent=['',tx('疏朗','Airy'),tx('标准','Normal'),tx('紧凑','Close'),tx('密集','Dense')][state.options.density];
   $('angleValue').textContent=state.options.angle+'°';
   for(const b of document.querySelectorAll('[data-preset]')){let selected=b.dataset.preset===state.options.text;
-    if(b.dataset.preset==='custom')selected=!['星觉科技','安迪星觉','AI 酋长 Andy'].includes(state.options.text);
+    if(b.dataset.preset==='custom')selected=!['星觉科技','安迪星觉','AI酋长Andy'].includes(state.options.text);
     b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));
   }
   for(const b of document.querySelectorAll('[data-mode]')){const selected=b.dataset.mode===state.options.mode;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}
